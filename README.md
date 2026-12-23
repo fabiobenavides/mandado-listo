@@ -15,6 +15,7 @@ Mandado Listo es una aplicación web personal para organizar pendientes y listas
 - Buscar y filtrar pendientes, hechos y recordatorios de hoy o vencidos.
 - Guardar favoritos por lista y reutilizarlos sin duplicar tareas pendientes.
 - Asignar fecha y hora opcionales. La hora por defecto es 8:00 a. m.
+- Al abrir o volver a la app, ver arriba los pendientes de hoy que ya llegaron a su hora o están a 30 minutos o menos; se actualizan mientras está abierta y se pueden marcar hechos desde el aviso. Los pendientes de días anteriores siguen en Hoy y vencidos.
 - Preparar avisos en Google Calendar o exportar un archivo `.ics` con una alarma. Es necesario guardar el evento y configurar la notificación en el calendario; no hay push automático.
 - Cambiar entre español e inglés sin perder datos.
 - Instalar la aplicación web en la pantalla de inicio con su propio ícono (según navegador).
@@ -58,6 +59,7 @@ Ready List is a personal web app to organize reminders and checklists, from shop
 - Search and filter pending, completed, due today and overdue reminders.
 - Save favorites per list and reuse them without duplicating pending tasks.
 - Assign an optional date and time. The default time is 8:00 a.m.
+- When opening or returning to the app, see today's reminders that are due now or within 30 minutes at the top; they refresh while the app is open and can be marked done from the alert. Earlier overdue reminders remain in Today & overdue.
 - Prepare Google Calendar reminders or export an `.ics` file with an alarm. Save the calendar event and configure its notification; automatic push is not supported.
 - Switch between Spanish and English without losing data.
 - Install the web app on the home screen with its own icon, depending on browser support.
