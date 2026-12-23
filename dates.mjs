@@ -13,3 +13,14 @@ export function calendarURL(task,group,lang){const {start,end}=eventTimes(task);
 function esc(value){return String(value).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,")}
 function fold(line){let out="",part="",bytes=0;for(const c of line){const n=new TextEncoder().encode(c).length;if(bytes+n>75){out+=part+"\r\n";part=" ";bytes=1}part+=c;bytes+=n}return out+part}
 export function calendarFile(task,group,lang,now=new Date()){const {start,end}=eventTimes(task);const uid=String(task.id).replace(/[^a-zA-Z0-9_-]/g,"");return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mandado Listo//Reminder//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT", "UID:"+uid+"@mandado-listo.local","DTSTAMP:"+asUTC(now),"DTSTART:"+asUTC(start),"DTEND:"+asUTC(end),"SUMMARY:"+esc(task.text),"DESCRIPTION:"+esc((lang==="en"?"Ready List · List: ":"Mandado Listo · Lista: ")+group),"TRANSP:TRANSPARENT","BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:"+esc(task.text),"END:VALARM","END:VEVENT","END:VCALENDAR"].map(fold).join("\r\n")+"\r\n"}
+
+export const ALERT_LEAD_MINUTES=30;
+// Only today's unfinished reminders; compare local wall-clock time, not UTC dates.
+export function alertStatus(task,now=new Date()){
+ if(task.done||!validDate(task.dueDate)||task.dueDate!==localDay(now))return null;
+ const minutes=(eventTimes(task).start.getTime()-now.getTime())/60000;
+ return minutes<=0?"alertDue":minutes<=ALERT_LEAD_MINUTES?"alertSoon":null;
+}
+export function activeAlerts(tasks,now=new Date()){
+ return tasks.map(task=>({task,status:alertStatus(task,now)})).filter(a=>a.status!==null).sort((a,b)=>compareDue(a.task,b.task));
+}
