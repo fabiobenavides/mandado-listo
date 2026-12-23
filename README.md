@@ -1,6 +1,6 @@
 # Mandado Listo / Ready List
 
-[Español](#español) · [English](#english)
+[Español](#español) · [English](#english) · [Android APK](#generar-apk-android)
 
 ## Español
 
@@ -27,6 +27,24 @@ No requiere cuenta, backend, base de datos ni APIs de IA. Los datos se guardan e
 ### Instalar en Android
 
 Abrí la página en Chrome, tocá el menú de tres puntos y elegí **Instalar aplicación** o **Agregar a pantalla de inicio**, según la versión del navegador. No necesitás APK. El manifest permite una ventana independiente y un ícono propio, pero no garantiza funcionamiento sin conexión.
+
+### Generar APK Android
+
+La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ni crea notificaciones automáticas en segundo plano. La base local del APK es independiente de la versión web y no se migra sola.
+
+**Requisitos de compilación:** Node.js 22+ (recomendado 24 con npm 11), JDK 21, Android Studio 2025.2.1+ y SDK Android API 36/build-tools 36.0.0. Configurá `JAVA_HOME` y `ANDROID_HOME` hacia las instalaciones del equipo.
+
+Desde PowerShell, en la raíz del repo:
+
+```powershell
+npm ci --ignore-scripts
+npm test
+npm run android:apk
+```
+
+El APK de prueba aparece en `android/app/build/outputs/apk/debug/app-debug.apk`. Para preparar el proyecto sin compilar: `npm run android:apk -- --prepare-only`, y abrí `android/` desde Android Studio. El proyecto Android y `www/` se generan localmente; no modifica ni sustituye los archivos servidos por GitHub Pages. Se requiere conexión para descargar herramientas y compilar por primera vez, no para ejecutar los pendientes.
+
+También podés descargar el archivo ZIP del artefacto **mandado-listo-debug-apk** en la ejecución exitosa de **Actions → Android APK**, extraer el APK e instalarlo en tu Android (permití instalación desde la fuente correspondiente). Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, compilá siempre con la misma clave local (no borres tu debug.keystore) o define una clave de firma de release propia y segura. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
 
 ### Desarrollo local
 
@@ -71,6 +89,24 @@ No account, backend, database or AI APIs are required. Data is stored in browser
 ### Install on Android
 
 Open the page in Chrome, tap the three-dot menu and select **Install app** or **Add to Home screen**, depending on the browser version. No APK is required. The manifest supports a standalone window and app icon but does not guarantee offline usage.
+
+### Build an Android APK
+
+The APK bundles HTML, CSS, JavaScript and icons using [Capacitor 8](https://capacitorjs.com/docs/v8/android). Once installed, lists, favorites, date/time, foreground alerts and language switching work in airplane mode from the first launch. It does not depend on GitHub Pages. Google Calendar needs an internet connection; APK .ics download is not supported (use the web option), and no background notification is scheduled. App data is separate from browser data and is not migrated automatically.
+
+**Build requirements:** Node.js 22+ (24 with npm 11 recommended), JDK 21, Android Studio 2025.2.1+, Android SDK API 36/build-tools 36.0.0. Set `JAVA_HOME` and `ANDROID_HOME` to your installed tools.
+
+From PowerShell in the repository root:
+
+```powershell
+npm ci --ignore-scripts
+npm test
+npm run android:apk
+```
+
+Find the test APK at `android/app/build/outputs/apk/debug/app-debug.apk`. To prepare without compiling: `npm run android:apk -- --prepare-only`, then open `android/` in Android Studio. Native files and `www/` are generated locally; Pages deployment is unchanged. Internet is required for the initial build/dependency download, not for core app usage.
+
+Alternatively, download and unzip the **mandado-listo-debug-apk** artifact from a successful **Actions → Android APK** run. Install the APK on Android 7+ with an updated Android System WebView (allow installs from the appropriate source). CI debug builds are for testing; runner signing keys may differ. For future in-place upgrades without losing data, build using the same local signing key (keep your debug.keystore) or securely manage a dedicated release key. Never commit signing keys. Do not uninstall an app containing important data just to bypass a signing mismatch.
 
 ### Local development
 
