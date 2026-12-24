@@ -1,82 +1,6 @@
 # Mandado Listo / Ready List
 
-[Español](#español) · [English](#english) · [Android APK](#generar-apk-android)
-
-## Español
-
-Mandado Listo es una aplicación web personal para organizar pendientes y listas de recordatorios, desde compras hasta eventos, trámites y favores.
-
-**GitHub Pages:** [Abrir Mandado Listo](https://fabiobenavides.github.io/mandado-listo/) (requiere habilitar Pages).
-
-### Funcionalidades
-
-- Crear, editar y eliminar listas por lugar, evento, persona o cualquier tema.
-- Agregar recordatorios, editarlos, moverlos entre listas y marcarlos como hechos o pendientes.
-- Buscar y filtrar pendientes, hechos y recordatorios de hoy o vencidos.
-- Guardar favoritos por lista y reutilizarlos sin duplicar tareas pendientes.
-- Asignar fecha y hora opcionales. La hora por defecto es 8:00 a. m.
-- Al abrir o volver a la app, ver arriba los pendientes de hoy que ya llegaron a su hora o están a 30 minutos o menos; se actualizan mientras está abierta y se pueden marcar hechos desde el aviso. Los pendientes de días anteriores siguen en Hoy y vencidos.
-- Preparar avisos en Google Calendar o exportar un archivo `.ics` con una alarma. Es necesario guardar el evento y configurar la notificación en el calendario; no hay push automático.
-- Cambiar entre español e inglés sin perder datos.
-- Instalar la aplicación web en la pantalla de inicio con su propio ícono (según navegador).
-
-### Uso y privacidad
-
-No requiere cuenta, backend, base de datos ni APIs de IA. Los datos se guardan en localStorage del navegador y no se sincronizan. Cambiar de navegador, dispositivo u origen web no traslada las listas. Borrar los datos del navegador elimina las listas. Al abrir Google Calendar se comparte el título, lista, fecha y hora del recordatorio con Google. Los eventos de calendario son independientes: editá o eliminá el evento para modificar o cancelar el aviso si el recordatorio cambia.
-
-### Instalar en Android
-
-Abrí la página en Chrome, tocá el menú de tres puntos y elegí **Instalar aplicación** o **Agregar a pantalla de inicio**, según la versión del navegador. No necesitás APK. El manifest permite una ventana independiente y un ícono propio, pero no garantiza funcionamiento sin conexión.
-
-### Generar APK Android
-
-La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ni crea notificaciones automáticas en segundo plano. La base local del APK es independiente de la versión web y no se migra sola.
-
-#### Opción 1: generar el APK en GitHub Actions
-
-No necesitás instalar Android Studio ni el SDK en tu computadora para esta opción.
-
-1. Iniciá sesión en GitHub y abrí [Actions](https://github.com/fabiobenavides/mandado-listo/actions) en el repositorio.
-2. Seleccioná el workflow **Android APK**.
-3. Cuando este workflow esté en la rama predeterminada, elegí **Run workflow → main → Run workflow**. También se ejecuta automáticamente en cada push/merge a `main` y en los pull requests dirigidos a `main`.
-4. Abrí la ejecución correspondiente a la rama y commit deseados, esperá que finalice correctamente y, en **Summary → Artifacts**, descargá **mandado-listo-debug-apk**.
-5. Descomprimí el ZIP: contiene `app-debug.apk`. Los artefactos se conservan 14 días. Mientras el cambio esté únicamente en un pull request, podés descargar el artefacto de su ejecución exitosa en lugar de lanzar el workflow desde `main`.
-
-#### Opción 2: generar el APK en Windows
-
-**Requisitos de compilación:** Node.js 22+ (recomendado 24 con npm 11), JDK 21, Android Studio 2025.2.1+ y SDK Android API 36/build-tools 36.0.0. Configurá `JAVA_HOME` y `ANDROID_HOME` hacia las instalaciones del equipo. En SDK Manager, instalá la plataforma y los Build Tools indicados y aceptá sus licencias.
-
-Después de bajar los cambios del repo (`git pull` en `main` tras el merge, o la rama del PR para probarlo antes), ejecutá desde PowerShell en la raíz del repo:
-
-```powershell
-npm ci --ignore-scripts
-npm test
-npm run android:apk
-```
-
-El APK de prueba aparece en `android/app/build/outputs/apk/debug/app-debug.apk`. Para preparar el proyecto sin compilar: `npm run android:apk -- --prepare-only`, y abrí `android/` desde Android Studio. El proyecto Android y `www/` se generan localmente; no modifica ni sustituye los archivos servidos por GitHub Pages. Se requiere conexión para descargar herramientas y compilar por primera vez, no para ejecutar los pendientes.
-
-#### Instalar, probar y actualizar
-
-Copiá únicamente el APK generado por tu repo o por tu propia compilación al teléfono, abrilo desde el administrador de archivos y permití la instalación desde esa fuente si Android lo solicita. No es necesario instalar desde Google Play. Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, compilá siempre con la misma clave local (conservá `%USERPROFILE%\.android\debug.keystore` en Windows) o define una clave de firma de release propia y segura. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
-
-### Desarrollo local
-
-HTML, CSS y JavaScript puro, sin dependencias de ejecución ni paso de compilación. Desde la raíz:
-
-```sh
-python -m http.server 8000
-```
-
-Abrí http://localhost:8000/ y ejecutá las pruebas con Node.js:
-
-```sh
-node check.mjs
-```
-
-### Publicación en GitHub Pages
-
-En el repositorio: **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**. Una vez habilitado, los cambios en main se publican al completar el despliegue.
+[English](#english) · [Español](#español) · [Android APK](#build-an-android-apk)
 
 ## English
 
@@ -153,3 +77,81 @@ node check.mjs
 ### GitHub Pages deployment
 
 In the repository: **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**. After enabling Pages, changes to main are published when deployment completes.
+
+---
+
+## Español
+
+Mandado Listo es una aplicación web personal para organizar pendientes y listas de recordatorios, desde compras hasta eventos, trámites y favores.
+
+**GitHub Pages:** [Abrir Mandado Listo](https://fabiobenavides.github.io/mandado-listo/) (requiere habilitar Pages).
+
+### Funcionalidades
+
+- Crear, editar y eliminar listas por lugar, evento, persona o cualquier tema.
+- Agregar recordatorios, editarlos, moverlos entre listas y marcarlos como hechos o pendientes.
+- Buscar y filtrar pendientes, hechos y recordatorios de hoy o vencidos.
+- Guardar favoritos por lista y reutilizarlos sin duplicar tareas pendientes.
+- Asignar fecha y hora opcionales. La hora por defecto es 8:00 a. m.
+- Al abrir o volver a la app, ver arriba los pendientes de hoy que ya llegaron a su hora o están a 30 minutos o menos; se actualizan mientras está abierta y se pueden marcar hechos desde el aviso. Los pendientes de días anteriores siguen en Hoy y vencidos.
+- Preparar avisos en Google Calendar o exportar un archivo `.ics` con una alarma. Es necesario guardar el evento y configurar la notificación en el calendario; no hay push automático.
+- Cambiar entre español e inglés sin perder datos.
+- Instalar la aplicación web en la pantalla de inicio con su propio ícono (según navegador).
+
+### Uso y privacidad
+
+No requiere cuenta, backend, base de datos ni APIs de IA. Los datos se guardan en localStorage del navegador y no se sincronizan. Cambiar de navegador, dispositivo u origen web no traslada las listas. Borrar los datos del navegador elimina las listas. Al abrir Google Calendar se comparte el título, lista, fecha y hora del recordatorio con Google. Los eventos de calendario son independientes: editá o eliminá el evento para modificar o cancelar el aviso si el recordatorio cambia.
+
+### Instalar en Android
+
+Abrí la página en Chrome, tocá el menú de tres puntos y elegí **Instalar aplicación** o **Agregar a pantalla de inicio**, según la versión del navegador. No necesitás APK. El manifest permite una ventana independiente y un ícono propio, pero no garantiza funcionamiento sin conexión.
+
+### Generar APK Android
+
+La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ni crea notificaciones automáticas en segundo plano. La base local del APK es independiente de la versión web y no se migra sola.
+
+#### Opción 1: generar el APK en GitHub Actions
+
+No necesitás instalar Android Studio ni el SDK en tu computadora para esta opción.
+
+1. Iniciá sesión en GitHub y abrí [Actions](https://github.com/fabiobenavides/mandado-listo/actions) en el repositorio.
+2. Seleccioná el workflow **Android APK**.
+3. Cuando este workflow esté en la rama predeterminada, elegí **Run workflow → main → Run workflow**. También se ejecuta automáticamente en cada push/merge a `main` y en los pull requests dirigidos a `main`.
+4. Abrí la ejecución correspondiente a la rama y commit deseados, esperá que finalice correctamente y, en **Summary → Artifacts**, descargá **mandado-listo-debug-apk**.
+5. Descomprimí el ZIP: contiene `app-debug.apk`. Los artefactos se conservan 14 días. Mientras el cambio esté únicamente en un pull request, podés descargar el artefacto de su ejecución exitosa en lugar de lanzar el workflow desde `main`.
+
+#### Opción 2: generar el APK en Windows
+
+**Requisitos de compilación:** Node.js 22+ (recomendado 24 con npm 11), JDK 21, Android Studio 2025.2.1+ y SDK Android API 36/build-tools 36.0.0. Configurá `JAVA_HOME` y `ANDROID_HOME` hacia las instalaciones del equipo. En SDK Manager, instalá la plataforma y los Build Tools indicados y aceptá sus licencias.
+
+Después de bajar los cambios del repo (`git pull` en `main` tras el merge, o la rama del PR para probarlo antes), ejecutá desde PowerShell en la raíz del repo:
+
+```powershell
+npm ci --ignore-scripts
+npm test
+npm run android:apk
+```
+
+El APK de prueba aparece en `android/app/build/outputs/apk/debug/app-debug.apk`. Para preparar el proyecto sin compilar: `npm run android:apk -- --prepare-only`, y abrí `android/` desde Android Studio. El proyecto Android y `www/` se generan localmente; no modifica ni sustituye los archivos servidos por GitHub Pages. Se requiere conexión para descargar herramientas y compilar por primera vez, no para ejecutar los pendientes.
+
+#### Instalar, probar y actualizar
+
+Copiá únicamente el APK generado por tu repo o por tu propia compilación al teléfono, abrilo desde el administrador de archivos y permití la instalación desde esa fuente si Android lo solicita. No es necesario instalar desde Google Play. Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, compilá siempre con la misma clave local (conservá `%USERPROFILE%\.android\debug.keystore` en Windows) o define una clave de firma de release propia y segura. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
+
+### Desarrollo local
+
+HTML, CSS y JavaScript puro, sin dependencias de ejecución ni paso de compilación. Desde la raíz:
+
+```sh
+python -m http.server 8000
+```
+
+Abrí http://localhost:8000/ y ejecutá las pruebas con Node.js:
+
+```sh
+node check.mjs
+```
+
+### Publicación en GitHub Pages
+
+En el repositorio: **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**. Una vez habilitado, los cambios en main se publican al completar el despliegue.
