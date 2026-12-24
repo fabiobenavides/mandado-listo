@@ -1,0 +1,12 @@
+{
+  "appId": "dev.fabesa.mandadolisto",
+  "appName": "Mandado Listo",
+  "webDir": "www",
+  "backgroundColor": "#f1f7f4",
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}

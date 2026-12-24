@@ -1,0 +1,21 @@
+{
+  "name": "mandado-listo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional offline Android packaging for Mandado Listo",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node check.mjs",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:apk": "node scripts/build-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2"
+  }
+}
