@@ -1,5 +1,6 @@
+import {MAX_BACKUP_BYTES,readBackup,exportBackup,restoreBackup,exportFile} from "./backup.mjs?v=1";
 import {KEY,initial,parse,clean,addPlace,renamePlace,addTask,toggleTask,removePlace,clearDone,filtered,findFavorite,addFavorite,removeFavorite,reuseFavorite} from "./core.mjs?v=3";
-import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=6";
+import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=7";
 import {DEFAULT_TIME,localDay,setDue,dueStatus,urgent,compareDue,dueLabel,calendarURL,calendarFile,eventTimes,activeAlerts} from "./dates.mjs?v=5";
 const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 let data,storageOK=true,storedLang=null;try{data=parse(localStorage.getItem(KEY))}catch{data=initial();storageOK=false}
@@ -61,4 +62,17 @@ $("due-date").oninput=()=>{$("due-time").disabled=!$("due-date").value;if(!$("du
 $("search").oninput=e=>{query=e.target.value;render()};for(const b of document.querySelectorAll("[data-filter]"))b.onclick=()=>{filter=b.dataset.filter;render()};
 $("clear-done").onclick=()=>confirmRemove("clearDone",selected==="all"?T("doneAll"):T("doneList",{name:placeName(selected)}),()=>{clearDone(data,selected);changed("doneRemoved")});
 $("help").onclick=()=>openModal("helpTitle",["help1","help2","help3","help4","help5","helpAlerts"].map(k=>el("p","",T(k))),null);
+function backupReport(key){$("backup-status").textContent=T(key)}
+$("backup-export").onclick=async()=>{if(!storageOK){backupReport("backupStorageFail");return}const button=$("backup-export");button.disabled=true;try{const json=exportBackup(data,lang);const result=await exportFile(json,"mandado-listo-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");backupReport(result==="native"?"backupShared":"backupDownloaded")}catch(e){backupReport(["backupInvalid","backupNativeFail","backupTooLarge"].includes(e.message)?e.message:"backupExportFail")}finally{button.disabled=false}};
+$("backup-import").onclick=()=>$("backup-file").click();
+$("backup-file").onchange=async()=>{const input=$("backup-file"),file=input.files?.[0];input.value="";if(!file)return;
+ try{if(file.size>MAX_BACKUP_BYTES)throw Error("backupTooLarge");const backup=readBackup(await file.text());const counts={lists:backup.data.places.length,tasks:backup.data.tasks.length,favorites:backup.data.favorites.length};
+ openModal("backupConfirmTitle",[el("p","",T("backupSummary",counts)),el("p","note",T("backupConfirmWarning"))],()=>{
+  if(!storageOK)throw Error("backupStorageFail");
+  const restored=restoreBackup(localStorage,backup,true);
+  data=restored.data;lang=restored.preferences.language;selected="all";filter="pending";query="";$("search").value="";alertSignature=null;
+  const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);applyLanguage();report();backupReport("backupRestored");
+ },null,"backupReplace");
+ }catch(e){backupReport(["backupInvalid","backupTooLarge"].includes(e.message)?e.message:"backupReadFail")}
+};
 applyLanguage();

@@ -1,4 +1,4 @@
-# Mandado Listo / Ready List
+# Ready List / Mandado Listo
 
 [English](#english) · [Español](#español) · [Android APK](#build-an-android-apk)
 
@@ -59,6 +59,12 @@ Find the test APK at `android/app/build/outputs/apk/debug/app-debug.apk`. To pre
 #### Install, test and update
 
 Copy only the APK built by your repository or your own local build to the phone and open it from the file manager. Google Play installation is not required. Install the APK on Android 7+ with an updated Android System WebView (allow installs from the appropriate source). CI debug builds are for testing; runner signing keys may differ. For future in-place upgrades without losing data, build using the same local signing key (keep `%USERPROFILE%\.android\debug.keystore` on Windows) or securely manage a dedicated release key. Never commit signing keys. Do not uninstall an app containing important data just to bypass a signing mismatch.
+
+### Backup and transfer data (web and APK)
+
+Open **Data backup → Export backup** to save every list, reminder (including dates, times and completed status), favorite and language preference as JSON. Web downloads the file; Android opens its native share menu so you can save or send it with an app you choose. Creating the backup works offline; nothing is automatically sent or synchronized. Backups contain personal data: keep them in a secure place.
+
+On another phone, browser or APK, open **Import backup** and select the Ready List JSON file (up to 4 MB). Review the summary and confirm replacement. Export your current data first if you want to retain it: importing replaces everything rather than merging. Canceling, an invalid/cross-app file or a storage error will not replace the lists. External calendar events are unaffected.
 
 ### Local development
 
@@ -155,3 +161,5 @@ node check.mjs
 ### Publicación en GitHub Pages
 
 En el repositorio: **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**. Una vez habilitado, los cambios en main se publican al completar el despliegue.
+
+

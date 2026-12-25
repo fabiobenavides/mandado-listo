@@ -58,3 +58,17 @@ setDue(soon,day,"12:00");
 assert.deepEqual(activeAlerts(tasks,now).map(a=>a.task.id),["earlier"]);
 for(const key of ["alertTitle","alertOne","alertMany","alertDue","alertSoon","alertComplete","helpAlerts"])for(const lang of ["es","en"])assert.notEqual(tr(lang,key,{n:2}),key);
 console.log('Time-based foreground reminder checks passed');
+
+import {exportBackup,readBackup,restoreBackup,exportFile} from "./backup.mjs";
+const source={places:[{id:"work",name:"Family",icon:"📋",kind:"general"}],tasks:[{id:"a",placeId:"work",text:"<script>test</script>",done:true,dueDate:"2026-12-25",dueTime:"09:00"}],favorites:[{id:"fav",placeId:"work",text:"milk"}]};
+const backup=readBackup(exportBackup(source,"en"));assert.deepEqual(backup.data,source);assert.equal(backup.preferences.language,"en");
+for(const change of [v=>v.app="maleta-lista",v=>v.version=2,v=>v.data.tasks[0].placeId="unknown",v=>v.data.tasks[0].done="true",v=>v.data.tasks[0].dueDate="2026-02-30",v=>v.data.tasks.push({...v.data.tasks[0]}),v=>v.data.places[0].kind="fake",v=>v.data.favorites[0].placeId="unknown"]){const v=JSON.parse(JSON.stringify(backup));change(v);assert.throws(()=>readBackup(JSON.stringify(v)))}
+assert.throws(()=>readBackup("{"));assert.throws(()=>readBackup(" ".repeat(4*1024*1024+1)));
+assert.throws(()=>readBackup(exportBackup(source,"en").replace('"name": "Family"','"name": "Family", "__proto__": {}')));
+const map=new Map([["mandado-listo:v1","existing"],["mandado-listo:language","es"]]);const store={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+assert.equal(restoreBackup(store,backup,false),false);assert.equal(map.get("mandado-listo:v1"),"existing");
+assert.throws(()=>restoreBackup({...store,setItem:(k,v)=>{if(k==="mandado-listo:v1")throw Error("quota");map.set(k,v)}},backup,true));assert.equal(map.get("mandado-listo:v1"),"existing");assert.equal(map.get("mandado-listo:language"),"es");
+restoreBackup(store,backup,true);assert.deepEqual(JSON.parse(map.get("mandado-listo:v1")),source);assert.equal(map.get("mandado-listo:language"),"en");
+const calls=[];assert.equal(await exportFile("{}", "test.json",{isNativePlatform:()=>true,isPluginAvailable:()=>true,Plugins:{Filesystem:{writeFile:async v=>{calls.push(v);return {uri:"file:///cache/test.json"}}},Share:{share:async v=>calls.push(v)}}}),"native");assert.equal(calls[0].directory,"CACHE");assert.deepEqual(calls[1].files,["file:///cache/test.json"]);
+await assert.rejects(exportFile("{}","test.json",{isNativePlatform:()=>true,isPluginAvailable:()=>false}));
+console.log("Backup roundtrip, validation, cancellation, storage failure and native sharing checks passed");
