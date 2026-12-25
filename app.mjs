@@ -1,6 +1,7 @@
+import {formatListText,copyListText,canShareText,shareListText} from "./text-export.mjs?v=1";
 import {MAX_BACKUP_BYTES,readBackup,exportBackup,restoreBackup,exportFile,readListBackup,exportListBackup,suggestListName,importListBackup} from "./backup.mjs?v=2";
 import {KEY,initial,parse,clean,addPlace,renamePlace,addTask,toggleTask,removePlace,clearDone,filtered,findFavorite,addFavorite,removeFavorite,reuseFavorite} from "./core.mjs?v=3";
-import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=8";
+import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=9";
 import {DEFAULT_TIME,localDay,setDue,dueStatus,urgent,compareDue,dueLabel,calendarURL,calendarFile,eventTimes,activeAlerts} from "./dates.mjs?v=5";
 const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 let data,storageOK=true,storedLang=null;try{data=parse(localStorage.getItem(KEY))}catch{data=initial();storageOK=false}
@@ -102,5 +103,18 @@ $("list-file").onchange=async()=>{
    render();report("listImported");backupReport("listImported");$("list-title").scrollIntoView({block:"center"});
   },null,"listImport");
  }catch(e){backupReport(e.message==="backupTooLarge"?"backupTooLarge":e.message==="backupInvalid"?"listInvalid":"backupReadFail")}
+};
+$("text-export").onclick=()=>{
+ const text=formatListText(data,selected,lang);
+ const field=el("textarea","text-export-preview");field.value=text;field.readOnly=true;field.rows=10;field.setAttribute("aria-label",T("textExportPreview"));field.setAttribute("spellcheck","false");
+ const actions=el("div","text-export-actions"),copy=el("button","primary",T("textExportCopy")),status=el("p","note");copy.type="button";status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.hidden=true;
+ const show=key=>{status.textContent=T(key);status.hidden=false};
+ copy.onclick=async()=>{const ok=await copyListText(field);show(ok?"textExportCopied":"textExportManual")};
+ actions.append(copy);
+ if(canShareText()){
+  const share=el("button","small",T("textExportShare"));share.type="button";
+  share.onclick=async()=>{share.disabled=true;try{await shareListText(field.value,T("textExportTitle"));show("textExportShareOpened")}catch{show("textExportShareUnavailable")}finally{share.disabled=false}};actions.append(share);
+ }
+ openModal("textExportTitle",[el("p","",T("textExportHint")),field,actions,status],null);
 };
 applyLanguage();

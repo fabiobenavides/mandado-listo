@@ -11,6 +11,7 @@ const assets = [
   "style.css",
   "app.mjs",
   "backup.mjs",
+  "text-export.mjs",
   "core.mjs",
   "dates.mjs",
   "i18n.mjs",

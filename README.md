@@ -71,6 +71,10 @@ On another phone, browser or APK, open **Import backup** and select the Ready Li
 Select a list and tap **Export this list**. The JSON contains only that list's name/type, reminders (including dates, times and completed status), and favorites, not your other lists or language preference. Share it via Android's share menu or the web download. On the receiving device, choose **Data backup → Import a list**, review the summary and choose a name. A conflicting name receives a suggested numbered suffix; importing adds a separate copy with fresh IDs without replacing any existing data or changing the recipient's language. This is a snapshot, not synchronization. The single-list file is distinct from a complete backup; both work offline in the APK.
 
 
+### Export list as plain text
+
+Select a list (or **All**) and tap **Export as text**. Preview all its reminders, including completed ones, check marks and scheduled dates/times, then tap **Copy text** and paste into SMS, WhatsApp, email or another app. If automatic copying is unavailable, select the text manually. Android APK also offers **Share text**, which opens the device’s chooser; nothing is sent automatically. Text export excludes favorite templates and is not an importable backup; the JSON export remains unchanged. It works offline to prepare and copy/share to an available local destination; messaging delivery may require Internet.
+
 ### Local development
 
 Plain HTML, CSS and JavaScript, with no runtime dependencies or build step. From the repository root:
@@ -154,6 +158,10 @@ Copiá únicamente el APK generado por tu repo o por tu propia compilación al t
 En **Respaldo de datos → Exportar respaldo** podés descargar o compartir todas tus listas, recordatorios, favoritos e idioma. **Importar respaldo** restaura todo después de confirmar el reemplazo.
 
 Para compartir solo una lista, seleccionala y tocá **Exportar esta lista**. El JSON contiene únicamente esa lista, sus recordatorios (incluidas fechas, horas y estado de completado) y favoritos, no las demás listas ni el idioma. En el otro dispositivo, elegí **Respaldo de datos → Importar una lista**, revisá el resumen y elegí el nombre. Si ya existe un nombre igual, se propone uno con sufijo numérico. Se agrega una copia independiente con identificadores nuevos, sin borrar ni cambiar otras listas o el idioma. No hay sincronización ni creación automática de eventos en calendario. El archivo individual es distinto del respaldo completo. Ambos funcionan sin conexión en el APK; compartí los archivos solo con quienes querás.
+
+### Exportar una lista como texto
+
+Seleccioná una lista (o **Todos**) y tocá **Exportar como texto**. Verás una vista previa con todos los pendientes, incluidos los hechos, sus marcas y fechas/horas. Tocá **Copiar texto** y pegalo en SMS, WhatsApp, correo u otra app; si la copia automática no está disponible, seleccioná el texto manualmente. El APK Android también ofrece **Compartir texto**, que abre el menú de compartir del dispositivo; no se envía nada automáticamente. El texto no incluye los favoritos como plantillas ni permite restaurar datos; la exportación JSON sigue igual. Preparar y copiar el texto funciona sin Internet; enviar mensajes puede requerir conexión.
 
 ### Desarrollo local
 

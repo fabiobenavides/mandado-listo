@@ -114,3 +114,16 @@ assert.notEqual(importedAgain.placeId,imported.placeId);
 assert.equal(readListBackup(exportListBackup(initial(),"errands","es")).data.tasks.length,0);
 for(const key of ["listExport","listImport","listShareHint","listImportTitle","listImportSummary","listImportWarning","listImported","listInvalid"])for(const lang of ["es","en"])assert.notEqual(tr(lang,key),key);
 console.log("Single-list export/import checks passed: isolation, duplicate naming, fresh IDs, persistence, cancellation, validation and quota failure");
+
+import {formatListText,copyListText,canShareText,shareListText} from "./text-export.mjs";
+const sampleTextState={places:[{id:"super",name:"Supermercado",icon:"🛒"},{id:"event",name:"Birthday",icon:"🎉"},{id:"empty",name:"Empty",icon:"📋"}],tasks:[{id:"p",placeId:"super",text:"Comprar leche",done:false,dueDate:"2026-12-25",dueTime:"09:15"},{id:"d",placeId:"super",text:"Pan",done:true},{id:"e",placeId:"event",text:"<cake>",done:false}],favorites:[{id:"fav",placeId:"super",text:"Not a task"}]};
+const beforeText=JSON.stringify(sampleTextState),singleText=formatListText(sampleTextState,"super","en");assert.ok(singleText.startsWith("Grocery store\n☐ Comprar leche ("));assert.ok(singleText.includes("9:15 AM"));assert.ok(singleText.includes("☑ Pan"));assert.ok(!singleText.includes("Birthday"));assert.ok(!singleText.includes("Not a task"));
+const allText=formatListText(sampleTextState,"all","es");assert.ok(allText.includes("Supermercado"));assert.ok(allText.includes("Birthday\n☐ <cake>"));assert.ok(allText.includes("Empty\n(Sin pendientes)"));assert.equal(JSON.stringify(sampleTextState),beforeText);
+let copied="";const previewField={value:singleText,focus(){this.focused=true},select(){this.selected=true},setSelectionRange(a,b){this.range=[a,b]}};
+assert.equal(await copyListText(previewField,{writeText:async t=>{copied=t}},{}),true);assert.equal(copied,singleText);
+assert.equal(await copyListText(previewField,{writeText:async()=>{throw Error("denied")}}, {execCommand:cmd=>cmd==="copy"}),true);
+assert.equal(await copyListText(previewField,null,{}),false);assert.equal(previewField.selected,true);assert.deepEqual(previewField.range,[0,singleText.length]);
+let sharePayload;const capShare={isNativePlatform:()=>true,isPluginAvailable:n=>n==="Share",Plugins:{Share:{share:async value=>{sharePayload=value}}}};
+assert.equal(canShareText(capShare),true);await shareListText(singleText,"Ready List",capShare);assert.deepEqual(sharePayload,{text:singleText,title:"Ready List"});
+assert.equal(canShareText({isNativePlatform:()=>false}),false);await assert.rejects(shareListText(singleText,"Ready List",{}));
+console.log("Plain-text export and clipboard/native sharing tests passed");
