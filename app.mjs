@@ -1,6 +1,6 @@
-import {MAX_BACKUP_BYTES,readBackup,exportBackup,restoreBackup,exportFile} from "./backup.mjs?v=1";
+import {MAX_BACKUP_BYTES,readBackup,exportBackup,restoreBackup,exportFile,readListBackup,exportListBackup,suggestListName,importListBackup} from "./backup.mjs?v=2";
 import {KEY,initial,parse,clean,addPlace,renamePlace,addTask,toggleTask,removePlace,clearDone,filtered,findFavorite,addFavorite,removeFavorite,reuseFavorite} from "./core.mjs?v=3";
-import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=7";
+import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=8";
 import {DEFAULT_TIME,localDay,setDue,dueStatus,urgent,compareDue,dueLabel,calendarURL,calendarFile,eventTimes,activeAlerts} from "./dates.mjs?v=5";
 const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 let data,storageOK=true,storedLang=null;try{data=parse(localStorage.getItem(KEY))}catch{data=initial();storageOK=false}
@@ -37,7 +37,7 @@ function renderDueAlerts(now=new Date()){
 }
 const normal=v=>v.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function render(){renderDueAlerts();if(selected!=="all"&&!data.places.some(p=>p.id===selected))selected="all";$("pending").textContent=data.tasks.filter(t=>!t.done).length;const urgentCount=data.tasks.filter(t=>urgent(t)).length;$("urgent-shortcut").hidden=!urgentCount;$("urgent-shortcut").textContent=T("urgentCount",{n:urgentCount});const cards=$("places");cards.replaceChildren();for(const p of [{id:"all",name:T("all"),icon:"☷"},...data.places]){const n=data.tasks.filter(t=>!t.done&&(p.id==="all"||t.placeId===p.id)).length;const b=el("button","place");b.type="button";b.setAttribute("aria-pressed",String(selected===p.id));const icon=el("span","icon",p.icon||"📋");icon.setAttribute("aria-hidden","true");const txt=el("span");txt.append(el("b","",p.id==="all"?p.name:displayName(p,lang)),el("small","",n===1?T("onePending"):T("manyPending",{n})));b.append(icon,txt);b.onclick=()=>{selected=p.id;render()};cards.append(b)}
- $("list-label").textContent=T(selected==="all"?"allLists":"listLabel");$("list-title").textContent=selected==="all"?T("myReminders"):placeName(selected);$("place-edit").hidden=selected==="all";const old=$("select-place").value;options($("select-place"),selected==="all"?old:selected);$("select-place").disabled=!data.places.length;$("task").disabled=!data.places.length;$("add-form").querySelector("button").disabled=!data.places.length;
+ $("list-label").textContent=T(selected==="all"?"allLists":"listLabel");$("list-title").textContent=selected==="all"?T("myReminders"):placeName(selected);$("place-edit").hidden=selected==="all";$("list-export-row").hidden=selected==="all";$("list-export-status").textContent="";const old=$("select-place").value;options($("select-place"),selected==="all"?old:selected);$("select-place").disabled=!data.places.length;$("task").disabled=!data.places.length;$("add-form").querySelector("button").disabled=!data.places.length;
  for(const b of document.querySelectorAll("[data-filter]"))b.setAttribute("aria-pressed",String(filter===b.dataset.filter));const q=normal(query.trim());const items=filtered(data,selected,filter==="urgent"?"pending":filter,"").filter(t=>(filter!=="urgent"||urgent(t))&&(!q||normal(t.text+" "+placeName(t.placeId)).includes(q))).sort(compareDue);const list=$("list");list.replaceChildren();
  for(const t of items){const row=el("div","taskrow"+(t.done?" done":"")),label=el("label","tasklabel"),check=el("input","check");check.type="checkbox";check.checked=t.done;check.setAttribute("aria-label",T(t.done?"markPending":"markDone",{name:t.text}));const txt=el("span","tasktext");txt.append(el("strong","",t.text),el("small","",placeName(t.placeId)));if(t.dueDate&&dueStatus(t)){const kind=dueStatus(t);txt.append(el("span","due-badge "+(t.done?"done-badge":kind),T(kind)+" · "+dueLabel(t,lang)))}label.append(check,txt);check.onchange=()=>changed(toggleTask(data,t.id)?"marked":"reopened");const edit=el("button","edit",T("edit"));edit.type="button";edit.setAttribute("aria-label",T("edit")+": "+t.text);edit.onclick=()=>editTask(t.id);const favorite=findFavorite(data,t.placeId,t.text),star=el("button","star",favorite?"★":"☆");star.type="button";star.setAttribute("aria-pressed",String(!!favorite));star.setAttribute("aria-label",T(favorite?"starRemove":"starAdd",{name:t.text}));star.onclick=()=>{const f=findFavorite(data,t.placeId,t.text);if(f){removeFavorite(data,f.id);changed("favRemoved")}else{addFavorite(data,t.placeId,t.text,id());$("favorites").open=true;changed("favSaved")}};const actions=el("div","task-actions");if(t.dueDate&&!t.done&&dueStatus(t)){const cal=el("button","calendar-btn","🔔");cal.type="button";cal.title=T("calendar");cal.setAttribute("aria-label",T("calendar")+": "+t.text);cal.onclick=()=>calendarDialog(t);actions.append(cal)}actions.append(star,edit);row.append(label,actions);list.append(row)}
  $("empty").hidden=items.length>0;$("empty-title").textContent=T(q?"noMatch":filter==="done"?"noDone":filter==="urgent"?"noUrgent":data.places.length?"caughtUp":"noLists");$("empty-copy").textContent=T(q?"noMatchTip":filter==="done"?"noDoneTip":data.places.length?"newTip":"noListsTip");renderFavorites();$("clear-done").hidden=!data.tasks.some(t=>t.done&&(selected==="all"||t.placeId===selected))}
@@ -74,5 +74,33 @@ $("backup-file").onchange=async()=>{const input=$("backup-file"),file=input.file
   const url=new URL(location.href);url.searchParams.set("lang",lang);history.replaceState(null,"",url);applyLanguage();report();backupReport("backupRestored");
  },null,"backupReplace");
  }catch(e){backupReport(["backupInvalid","backupTooLarge"].includes(e.message)?e.message:"backupReadFail")}
+};
+$("list-export").onclick=async()=>{
+ const button=$("list-export"),status=$("list-export-status");
+ const placeId=selected;
+ if(!storageOK){status.textContent=T("backupStorageFail");return}
+ button.disabled=true;
+ try{
+  const json=exportListBackup(data,placeId,lang);
+  const result=await exportFile(json,"mandado-lista-"+new Date().toISOString().replace(/[:.]/g,"-")+".json");
+  if(selected===placeId)status.textContent=T(result==="native"?"backupShared":"backupDownloaded");
+ }catch(e){if(selected===placeId)status.textContent=T(["backupInvalid","backupNativeFail","backupTooLarge"].includes(e.message)?e.message:"backupExportFail")}
+ finally{button.disabled=false}
+};
+$("list-import").onclick=()=>$("list-file").click();
+$("list-file").onchange=async()=>{
+ const input=$("list-file"),file=input.files?.[0];input.value="";if(!file)return;
+ try{
+  if(file.size>MAX_BACKUP_BYTES)throw Error("backupTooLarge");
+  const backup=readListBackup(await file.text());
+  const [label,name]=field("name",suggestListName(data,backup,lang),60);
+  const counts={name:backup.data.places[0].name,tasks:backup.data.tasks.length,favorites:backup.data.favorites.length};
+  openModal("listImportTitle",[el("p","",T("listImportSummary",counts)),label,el("p","note",T("listImportWarning"))],()=>{
+   if(!storageOK)throw Error("backupStorageFail");
+   const imported=importListBackup(localStorage,data,backup,name.value,lang,id,true);
+   data=imported.data;selected=imported.placeId;filter="all";query="";$("search").value="";alertSignature=null;
+   render();report("listImported");backupReport("listImported");$("list-title").scrollIntoView({block:"center"});
+  },null,"listImport");
+ }catch(e){backupReport(e.message==="backupTooLarge"?"backupTooLarge":e.message==="backupInvalid"?"listInvalid":"backupReadFail")}
 };
 applyLanguage();
