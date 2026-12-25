@@ -10,6 +10,7 @@ const assets = [
   "index.html",
   "style.css",
   "app.mjs",
+  "backup.mjs",
   "core.mjs",
   "dates.mjs",
   "i18n.mjs",
