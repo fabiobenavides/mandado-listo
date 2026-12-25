@@ -1,5 +1,5 @@
 import {KEY} from "./core.mjs";
-import {LANG_KEY} from "./i18n.mjs";
+import {LANG_KEY,displayName} from "./i18n.mjs";
 import {validDate,validTime} from "./dates.mjs";
 export const MAX_BACKUP_BYTES=4*1024*1024;
 const TYPE="mandado-listo";
@@ -41,4 +41,59 @@ export async function exportFile(json,filename,cap=globalThis.Capacitor){
   await cap.Plugins.Share.share({files:[file.uri],title:filename});return "native";
  }
  const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return "web";
+}
+
+const LIST_TYPE="mandado-listo-list";
+export function validateListBackup(raw){
+ shape(raw,["app","version","exportedAt","data"]);
+ if(raw.app!==LIST_TYPE)invalid();
+ const validated=validateBackup({app:TYPE,version:raw.version,exportedAt:raw.exportedAt,data:raw.data,preferences:{language:"es"}});
+ if(validated.data.places.length!==1)invalid();
+ return {app:LIST_TYPE,version:1,exportedAt:validated.exportedAt,data:validated.data};
+}
+export function readListBackup(text){
+ if(typeof text!=="string"||new TextEncoder().encode(text).length>MAX_BACKUP_BYTES)throw Error("backupTooLarge");
+ let raw;try{raw=JSON.parse(text)}catch{invalid()}
+ return validateListBackup(raw);
+}
+export function exportListBackup(data,placeId,language,now=new Date()){
+ const place=data.places.find(p=>p.id===placeId);
+ if(!place)invalid();
+ const copy={...place,name:displayName(place,language)};
+ if(!copy.kind&&["super","meat","errands"].includes(place.id))copy.kind="place";
+ const backup=validateListBackup({app:LIST_TYPE,version:1,exportedAt:now.toISOString(),data:{places:[copy],tasks:data.tasks.filter(t=>t.placeId===placeId),favorites:data.favorites.filter(f=>f.placeId===placeId)}});
+ const json=JSON.stringify(backup,null,2);
+ if(new TextEncoder().encode(json).length>MAX_BACKUP_BYTES)throw Error("backupTooLarge");
+ return json;
+}
+const normalized=name=>name.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function nameTaken(state,name,language){
+ return state.places.some(p=>normalized(p.name)===normalized(name)||normalized(displayName(p,language))===normalized(name));
+}
+export function suggestListName(state,backup,language){
+ const name=validateListBackup(backup).data.places[0].name;
+ if(!nameTaken(state,name,language))return name;
+ for(let i=2;i<=state.places.length+2;i++){
+  const suffix=" ("+i+")",candidate=name.slice(0,60-suffix.length)+suffix;
+  if(!nameTaken(state,candidate,language))return candidate;
+ }
+ throw Error("duplicateName");
+}
+export function importListBackup(storage,state,backup,name,language,makeId,confirmed){
+ if(confirmed!==true)return false;
+ const list=validateListBackup(backup).data;
+ name=typeof name==="string"?name.trim():"";
+ if(!name||name.length>60)throw Error("emptyName");
+ if(nameTaken(state,name,language))throw Error("duplicateName");
+ // Imported records are always copies. Never reuse source IDs or change other lists.
+ const used=new Set(["all","super","meat","errands",...state.places.map(p=>p.id),...state.tasks.map(t=>t.id),...state.favorites.map(f=>f.id)]);
+ function freshId(){
+  for(let i=0;i<20;i++){const next=id(makeId());if(!used.has(next)){used.add(next);return next}}
+  throw Error("backupInvalid");
+ }
+ const placeId=freshId();
+ const next={places:[...state.places,{...list.places[0],id:placeId,name}],tasks:[...state.tasks,...list.tasks.map(t=>({...t,id:freshId(),placeId}))],favorites:[...state.favorites,...list.favorites.map(f=>({...f,id:freshId(),placeId}))]};
+ // Commit once; only return new state after storage succeeds. Language is untouched.
+ try{storage.setItem(KEY,JSON.stringify(next))}catch{throw Error("backupStorageFail")}
+ return {data:next,placeId};
 }

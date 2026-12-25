@@ -66,6 +66,11 @@ Open **Data backup → Export backup** to save every list, reminder (including d
 
 On another phone, browser or APK, open **Import backup** and select the Ready List JSON file (up to 4 MB). Review the summary and confirm replacement. Export your current data first if you want to retain it: importing replaces everything rather than merging. Canceling, an invalid/cross-app file or a storage error will not replace the lists. External calendar events are unaffected.
 
+#### Share just one list
+
+Select a list and tap **Export this list**. The JSON contains only that list's name/type, reminders (including dates, times and completed status), and favorites, not your other lists or language preference. Share it via Android's share menu or the web download. On the receiving device, choose **Data backup → Import a list**, review the summary and choose a name. A conflicting name receives a suggested numbered suffix; importing adds a separate copy with fresh IDs without replacing any existing data or changing the recipient's language. This is a snapshot, not synchronization. The single-list file is distinct from a complete backup; both work offline in the APK.
+
+
 ### Local development
 
 Plain HTML, CSS and JavaScript, with no runtime dependencies or build step. From the repository root:
@@ -143,6 +148,12 @@ El APK de prueba aparece en `android/app/build/outputs/apk/debug/app-debug.apk`.
 #### Instalar, probar y actualizar
 
 Copiá únicamente el APK generado por tu repo o por tu propia compilación al teléfono, abrilo desde el administrador de archivos y permití la instalación desde esa fuente si Android lo solicita. No es necesario instalar desde Google Play. Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, compilá siempre con la misma clave local (conservá `%USERPROFILE%\.android\debug.keystore` en Windows) o define una clave de firma de release propia y segura. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
+
+### Respaldar datos y compartir una lista (web y APK)
+
+En **Respaldo de datos → Exportar respaldo** podés descargar o compartir todas tus listas, recordatorios, favoritos e idioma. **Importar respaldo** restaura todo después de confirmar el reemplazo.
+
+Para compartir solo una lista, seleccionala y tocá **Exportar esta lista**. El JSON contiene únicamente esa lista, sus recordatorios (incluidas fechas, horas y estado de completado) y favoritos, no las demás listas ni el idioma. En el otro dispositivo, elegí **Respaldo de datos → Importar una lista**, revisá el resumen y elegí el nombre. Si ya existe un nombre igual, se propone uno con sufijo numérico. Se agrega una copia independiente con identificadores nuevos, sin borrar ni cambiar otras listas o el idioma. No hay sincronización ni creación automática de eventos en calendario. El archivo individual es distinto del respaldo completo. Ambos funcionan sin conexión en el APK; compartí los archivos solo con quienes querás.
 
 ### Desarrollo local
 

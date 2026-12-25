@@ -72,3 +72,45 @@ restoreBackup(store,backup,true);assert.deepEqual(JSON.parse(map.get("mandado-li
 const calls=[];assert.equal(await exportFile("{}", "test.json",{isNativePlatform:()=>true,isPluginAvailable:()=>true,Plugins:{Filesystem:{writeFile:async v=>{calls.push(v);return {uri:"file:///cache/test.json"}}},Share:{share:async v=>calls.push(v)}}}),"native");assert.equal(calls[0].directory,"CACHE");assert.deepEqual(calls[1].files,["file:///cache/test.json"]);
 await assert.rejects(exportFile("{}","test.json",{isNativePlatform:()=>true,isPluginAvailable:()=>false}));
 console.log("Backup roundtrip, validation, cancellation, storage failure and native sharing checks passed");
+
+import {exportListBackup,readListBackup,suggestListName,importListBackup} from "./backup.mjs";
+const mixed=initial();
+mixed.tasks.push({id:"shared",placeId:"super",text:"Coffee",done:true,dueDate:"2026-12-25",dueTime:"12:00"},{id:"private",placeId:"meat",text:"Private item",done:false},{id:"pending",placeId:"super",text:"Milk",done:false});
+mixed.favorites.push({id:"favorite",placeId:"super",text:"Coffee"},{id:"privatefav",placeId:"meat",text:"Private favorite"});
+const sharedJson=exportListBackup(mixed,"super","en"),shared=readListBackup(sharedJson);
+assert.equal(shared.data.places[0].name,"Grocery store");
+assert.equal(shared.data.places[0].kind,"place");
+assert.equal(shared.data.places.length,1);assert.equal(shared.data.tasks.length,2);assert.equal(shared.data.favorites.length,1);
+assert.ok(!sharedJson.includes("Private"));assert.ok(!Object.hasOwn(shared,"preferences"));
+assert.throws(()=>readBackup(sharedJson));assert.throws(()=>readListBackup(exportBackup(mixed,"es")));
+assert.throws(()=>exportListBackup(mixed,"all","es"));
+assert.throws(()=>readListBackup("{"));assert.throws(()=>readListBackup(" ".repeat(4*1024*1024+1)));
+for(const mutate of [v=>v.app="other",v=>v.version=2,v=>v.data.places.push({...v.data.places[0],id:"extra"}),v=>v.data.places=[],v=>v.data.tasks[0].placeId="meat",v=>v.data.favorites[0].placeId="meat",v=>v.data.tasks[0].done="true",v=>v.data.tasks[0].dueDate="2026-02-30",v=>v.data.tasks.push({...v.data.tasks[0]})]){
+ const invalid=structuredClone(shared);mutate(invalid);assert.throws(()=>readListBackup(JSON.stringify(invalid)));
+}
+const destination=structuredClone(mixed),original=structuredClone(destination);
+map.set("mandado-listo:v1",JSON.stringify(destination));map.set("mandado-listo:language","en");
+let counter=0;const ids=()=>["super","shared","favorite"][counter++]??"copy-"+counter;
+const suggested=suggestListName(destination,shared,"en");assert.equal(suggested,"Grocery store (2)");
+assert.equal(importListBackup(store,destination,shared,suggested,"en",ids,false),false);
+assert.deepEqual(JSON.parse(map.get("mandado-listo:v1")),original);
+assert.throws(()=>importListBackup(store,destination,shared,"Grocery store","en",ids,true),/duplicateName/);
+assert.throws(()=>importListBackup({...store,setItem:()=>{throw Error("quota")}},destination,shared,suggested,"en",ids,true),/backupStorageFail/);
+assert.deepEqual(destination,original);assert.deepEqual(JSON.parse(map.get("mandado-listo:v1")),original);
+const imported=importListBackup(store,destination,shared,suggested,"en",ids,true);
+assert.deepEqual(destination,original);
+assert.notEqual(imported.placeId,"super");
+assert.deepEqual(imported.data.places.slice(0,original.places.length),original.places);
+assert.deepEqual(imported.data.tasks.slice(0,original.tasks.length),original.tasks);
+assert.deepEqual(imported.data.favorites.slice(0,original.favorites.length),original.favorites);
+const importedTasks=imported.data.tasks.filter(t=>t.placeId===imported.placeId);
+assert.deepEqual(importedTasks.map(({id,placeId,...rest})=>rest),shared.data.tasks.map(({id,placeId,...rest})=>rest));
+assert.equal(imported.data.favorites.find(f=>f.placeId===imported.placeId).text,"Coffee");
+assert.equal(new Set(imported.data.tasks.map(t=>t.id)).size,imported.data.tasks.length);
+assert.deepEqual(parse(map.get("mandado-listo:v1")),imported.data);assert.equal(map.get("mandado-listo:language"),"en");
+assert.equal(suggestListName(imported.data,shared,"en"),"Grocery store (3)");
+const importedAgain=importListBackup(store,imported.data,shared,"Grocery store (3)","en",ids,true);
+assert.notEqual(importedAgain.placeId,imported.placeId);
+assert.equal(readListBackup(exportListBackup(initial(),"errands","es")).data.tasks.length,0);
+for(const key of ["listExport","listImport","listShareHint","listImportTitle","listImportSummary","listImportWarning","listImported","listInvalid"])for(const lang of ["es","en"])assert.notEqual(tr(lang,key),key);
+console.log("Single-list export/import checks passed: isolation, duplicate naming, fresh IDs, persistence, cancellation, validation and quota failure");
