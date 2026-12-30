@@ -2,6 +2,8 @@ import { copyFile, mkdir, readFile, rm } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { APP_ID } from './versioning.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const target = resolve(root, "www");
 // Intentionally include runtime web files only. No repository metadata, keys,
@@ -22,6 +24,7 @@ const assets = [
   "apple-touch-icon.png",
 ];
 const config = JSON.parse(await readFile(resolve(root, "capacitor.config.json"), "utf8"));
+if (config.appId !== APP_ID) throw new Error("The installed application ID cannot change.");
 if (config.webDir !== "www" || config.server?.url || config.server?.allowNavigation?.length) {
   throw new Error("Android must use bundled local content, not a remote WebView.");
 }

@@ -32,7 +32,11 @@ Open the page in Chrome, tap the three-dot menu and select **Install app** or **
 
 The APK bundles HTML, CSS, JavaScript and icons using [Capacitor 8](https://capacitorjs.com/docs/v8/android). Once installed, lists, favorites, date/time, foreground alerts and language switching work in airplane mode from the first launch. It does not depend on GitHub Pages. Google Calendar needs an internet connection; APK .ics download is not supported (use the web option), and no background notification is scheduled. App data is separate from browser data and is not migrated automatically.
 
-#### Option 1: build the APK using GitHub Actions
+#### Stable APK updates (recommended)
+
+For APK installation and updates, use the dedicated **Android release APK** workflow after the one-time key setup described in [Permanent Android signing](docs/android-release-signing.md). Signed releases preserve the application ID and increment versionCode; the debug builds below are for testing only. The first migration from an old debug APK requires a verified full JSON backup, uninstall, install the signed release and restore. Later updates do not require uninstalling.
+
+#### Option 1: build the debug APK using GitHub Actions
 
 You do not need Android Studio or the SDK installed on your computer for this option.
 
@@ -58,7 +62,7 @@ Find the test APK at `android/app/build/outputs/apk/debug/app-debug.apk`. To pre
 
 #### Install, test and update
 
-Copy only the APK built by your repository or your own local build to the phone and open it from the file manager. Google Play installation is not required. Install the APK on Android 7+ with an updated Android System WebView (allow installs from the appropriate source). CI debug builds are for testing; runner signing keys may differ. For future in-place upgrades without losing data, build using the same local signing key (keep `%USERPROFILE%\.android\debug.keystore` on Windows) or securely manage a dedicated release key. Never commit signing keys. Do not uninstall an app containing important data just to bypass a signing mismatch.
+Copy only the APK built by your repository or your own local build to the phone and open it from the file manager. Google Play installation is not required. Install the APK on Android 7+ with an updated Android System WebView (allow installs from the appropriate source). CI debug builds are for testing; runner signing keys may differ. For future in-place upgrades without losing data, use the signed release workflow and the permanent signing key described above. Never commit signing keys. Do not uninstall an app containing important data just to bypass a signing mismatch.
 
 ### Backup and transfer data (web and APK)
 
@@ -125,7 +129,11 @@ Abrí la página en Chrome, tocá el menú de tres puntos y elegí **Instalar ap
 
 La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ni crea notificaciones automáticas en segundo plano. La base local del APK es independiente de la versión web y no se migra sola.
 
-#### Opción 1: generar el APK en GitHub Actions
+#### Actualizaciones estables del APK (recomendado)
+
+Para instalar y actualizar la aplicación, utilizá el workflow **Android release APK** después de configurar la clave una sola vez según la [guía de firma permanente](docs/android-release-signing.md#español). Las versiones firmadas mantienen el identificador y aumentan versionCode; las APK debug de abajo son solo para pruebas. La primera migración desde una APK debug requiere respaldo JSON completo verificado, desinstalar, instalar la versión firmada y restaurar. Las siguientes actualizaciones no requieren desinstalar.
+
+#### Opción 1: generar el APK debug en GitHub Actions
 
 No necesitás instalar Android Studio ni el SDK en tu computadora para esta opción.
 
@@ -151,7 +159,7 @@ El APK de prueba aparece en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 #### Instalar, probar y actualizar
 
-Copiá únicamente el APK generado por tu repo o por tu propia compilación al teléfono, abrilo desde el administrador de archivos y permití la instalación desde esa fuente si Android lo solicita. No es necesario instalar desde Google Play. Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, compilá siempre con la misma clave local (conservá `%USERPROFILE%\.android\debug.keystore` en Windows) o define una clave de firma de release propia y segura. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
+Copiá únicamente el APK generado por tu repo o por tu propia compilación al teléfono, abrilo desde el administrador de archivos y permití la instalación desde esa fuente si Android lo solicita. No es necesario instalar desde Google Play. Android 7+ con Android System WebView actualizado. Es una APK de depuración para pruebas. Cada runner puede usar una firma de depuración distinta; para actualizar sin desinstalar ni perder datos, usá el workflow de release firmado y conservá la clave permanente descrita arriba. Nunca publiques claves en GitHub. Si Android rechaza una actualización por firma distinta, no desinstales la app con datos importantes.
 
 ### Respaldar datos y compartir una lista (web y APK)
 

@@ -32,7 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
       - name: Test JavaScript
-        run: npm test
+        run: |
+          npm test
+          node scripts/versioning.test.mjs
       - name: Build APK from bundled assets
         run: npm run android:apk
       - name: Verify bundled assets in APK
@@ -51,3 +53,11 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Compile unsigned release without signing secrets
+        env:
+          MANDADO_LISTO_RELEASE_RUN_NUMBER: '1'
+        run: |
+          npm run android:apk -- --prepare-only
+          (cd android && bash gradlew assembleRelease --no-daemon)
+          test -f android/app/build/outputs/apk/release/app-release-unsigned.apk
