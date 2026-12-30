@@ -3,6 +3,13 @@ import { access, copyFile, readdir, readFile, writeFile } from "node:fs/promises
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { buildVersion, setBuildVersion } from './versioning.mjs';
+
+const releaseRun = process.env.MANDADO_LISTO_RELEASE_RUN_NUMBER;
+const prepareOnly = process.argv.includes('--prepare-only');
+if (releaseRun !== undefined && !prepareOnly) throw new Error('Release version requires --prepare-only; use the dedicated Android release workflow.');
+const version = buildVersion(releaseRun);
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const native = resolve(root, "android");
 const run = (cmd, args, cwd = root) => {
@@ -39,7 +46,11 @@ if (!before.includes('android:allowBackup="false"')) {
   await writeFile(manifest, before.replace('android:allowBackup="true"', 'android:allowBackup="false"'));
 }
 
-if (process.argv.includes("--prepare-only")) {
+const gradle = resolve(native, "app", "build.gradle");
+await writeFile(gradle, setBuildVersion(await readFile(gradle, "utf8"), version));
+console.log(`Android version ${version.name} (code ${version.code})`);
+
+if (prepareOnly) {
   console.log("Android project prepared in android/.");
 } else {
   if (process.platform === "win32") {
