@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { access, copyFile, readdir, readFile, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,6 +45,18 @@ if (!before.includes('android:allowBackup="false"')) {
   if (!before.includes('android:allowBackup="true"')) throw new Error("Unexpected Android backup configuration");
   await writeFile(manifest, before.replace('android:allowBackup="true"', 'android:allowBackup="false"'));
 }
+
+// Native offline notification receiver and Capacitor plugin, copied into generated project.
+const javaDir=resolve(native,"app","src","main","java","dev","fabesa","mandadolisto");
+await mkdir(javaDir,{recursive:true});
+for(const name of ["MainActivity.java","TaskReminderReceiver.java","TaskRemindersPlugin.java"])await copyFile(resolve(root,"scripts","native",name),resolve(javaDir,name));
+let manifestText=await readFile(manifest,"utf8");
+if(!manifestText.includes('android:name=".TaskReminderReceiver"')){
+ const receiver='<receiver android:name=".TaskReminderReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>';
+ manifestText=manifestText.replace("</application>",receiver+"\n    </application>");
+}
+for(const permission of ["POST_NOTIFICATIONS","RECEIVE_BOOT_COMPLETED"]){if(!manifestText.includes('android:name="android.permission.'+permission+'"'))manifestText=manifestText.replace("</manifest>",'    <uses-permission android:name="android.permission.'+permission+'"/>\n</manifest>');}
+await writeFile(manifest,manifestText);
 
 const gradle = resolve(native, "app", "build.gradle");
 await writeFile(gradle, setBuildVersion(await readFile(gradle, "utf8"), version));

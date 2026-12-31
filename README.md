@@ -30,7 +30,7 @@ Open the page in Chrome, tap the three-dot menu and select **Install app** or **
 
 ### Build an Android APK
 
-The APK bundles HTML, CSS, JavaScript and icons using [Capacitor 8](https://capacitorjs.com/docs/v8/android). Once installed, lists, favorites, date/time, foreground alerts and language switching work in airplane mode from the first launch. It does not depend on GitHub Pages. Google Calendar needs an internet connection; APK .ics download is not supported (use the web option), and no background notification is scheduled. App data is separate from browser data and is not migrated automatically.
+The APK bundles HTML, CSS, JavaScript and icons using [Capacitor 8](https://capacitorjs.com/docs/v8/android). Once installed, lists, favorites, date/time, foreground alerts and language switching work in airplane mode from the first launch. It does not depend on GitHub Pages. Google Calendar needs an internet connection; APK .ics download is not supported (use the web option), and local Android notifications are separate from calendar events. App data is separate from browser data and is not migrated automatically.
 
 #### Stable APK updates (recommended)
 
@@ -127,7 +127,7 @@ Abrí la página en Chrome, tocá el menú de tres puntos y elegí **Instalar ap
 
 ### Generar APK Android
 
-La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ni crea notificaciones automáticas en segundo plano. La base local del APK es independiente de la versión web y no se migra sola.
+La versión APK empaqueta HTML, CSS, JavaScript e íconos mediante [Capacitor 8](https://capacitorjs.com/docs/v8/android). Una vez instalada, podés abrirla en modo avión desde el primer inicio: listas, favoritos, fechas, avisos al abrir la app y cambios de idioma no dependen de Internet. No es un acceso directo a GitHub Pages. Google Calendar necesita conexión; el APK no exporta .ics (usá la web para esa opción) ; los avisos nativos de Android son independientes de los eventos de calendario. La base local del APK es independiente de la versión web y no se migra sola.
 
 #### Actualizaciones estables del APK (recomendado)
 
@@ -190,3 +190,9 @@ node check.mjs
 En el repositorio: **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**. Una vez habilitado, los cambios en main se publican al completar el despliegue.
 
 
+
+### Android local notifications / Notificaciones locales Android
+
+**EN:** In the APK, tap **Enable Android alerts** and allow notifications. Pending tasks with future due dates/times are automatically scheduled through Android AlarmManager (no network, push, account or AI). When due, a privacy-preserving generic notification opens the relevant task. Editing the date/time, completing, removing a task/list or restoring data reconciles the local schedule; past imported tasks do not trigger a burst of notifications. Reopening the app retries synchronization; reboot, app update and timezone/time changes reconcile pending alarms. Android may delay alerts in Doze/battery-saving mode; force-stopping the app prevents delivery until reopened. Notification permission or a disabled notification channel prevents notices. Web continues to display the foreground panel only; no background web notification. Verify actual on-device delivery, tap, cancellation and reboot with a near-future test reminder.
+
+**ES:** En el APK, tocá **Activar avisos Android** y permití las notificaciones. Los pendientes con fecha/hora futuras se programan automáticamente mediante AlarmManager de Android (sin Internet, push, cuenta ni IA). La notificación es genérica para proteger la privacidad; al tocarla abre el pendiente correspondiente. Editar fecha/hora, marcar como hecho, eliminar una tarea/lista o restaurar datos actualiza el calendario de avisos; los pendientes vencidos importados no generan una avalancha de avisos. Al abrir la app se reintenta sincronizar, y al reiniciar, actualizar o cambiar hora/zona horaria se reprograman alarmas pendientes. Android puede retrasarlas por ahorro de batería y forzar la detención impide avisos hasta volver a abrir la app. Si no se concede permiso de notificaciones o se desactiva el canal, no habrá avisos. En web solo funciona el panel al abrir. Probar físicamente entrega, apertura, cancelación y reinicio con un recordatorio próximo.

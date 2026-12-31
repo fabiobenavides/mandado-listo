@@ -127,3 +127,16 @@ let sharePayload;const capShare={isNativePlatform:()=>true,isPluginAvailable:n=>
 assert.equal(canShareText(capShare),true);await shareListText(singleText,"Ready List",capShare);assert.deepEqual(sharePayload,{text:singleText,title:"Ready List"});
 assert.equal(canShareText({isNativePlatform:()=>false}),false);await assert.rejects(shareListText(singleText,"Ready List",{}));
 console.log("Plain-text export and clipboard/native sharing tests passed");
+
+// Reminder plans do not expose note or list content, preserve local wall clock, and exclude done/undated tasks.
+import {alarmPlan,createSync,nativePlugin} from "./reminders.mjs";
+const alarmFixture={tasks:[{id:"a",text:"private",done:false,dueDate:"2027-04-04",dueTime:"14:30"},{id:"b",done:true,dueDate:"2027-04-04"},{id:"c",done:false},{id:"d",done:false,dueDate:"2027-04-05"}]};
+assert.deepEqual(alarmPlan(alarmFixture,"es"),{language:"es",reminders:[{id:"a",date:"2027-04-04",time:"14:30"},{id:"d",date:"2027-04-05",time:"08:00"}]});
+assert.equal(nativePlugin({getPlatform:()=> "web"}),null);
+let notificationSnapshots=[],notificationResult=[];
+const fakeNotifier={sync:async data=>{notificationSnapshots.push(data);return {enabled:true}},enable:async()=>({enabled:true}),takeOpen:async()=>({})};
+const syncNotifications=createSync(()=>alarmPlan(alarmFixture,"es"),()=>fakeNotifier,(...args)=>notificationResult.push(args));
+await syncNotifications(false);await syncNotifications(false);assert.equal(notificationSnapshots.length,1);
+alarmFixture.tasks[0].done=true;await syncNotifications(false);assert.deepEqual(notificationSnapshots[1].reminders,[{id:"d",date:"2027-04-05",time:"08:00"}]);
+alarmFixture.tasks=[];await syncNotifications(true);assert.deepEqual(notificationSnapshots[2].reminders,[]);
+console.log("Native reminder scheduling reconciliation checks passed.");

@@ -16,6 +16,7 @@ const assets = [
   "text-export.mjs",
   "core.mjs",
   "dates.mjs",
+  "reminders.mjs",
   "i18n.mjs",
   "manifest.webmanifest",
   "icon-192.png",
