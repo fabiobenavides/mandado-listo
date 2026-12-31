@@ -4,7 +4,7 @@
 <main><p id="backup-status" class="transfer-feedback" role="status" aria-live="polite"></p><section id="due-alerts" class="due-alerts" aria-labelledby="due-alert-title" hidden>
 <div class="alert-heading"><span class="alert-icon" aria-hidden="true">🔔</span><div><h2 id="due-alert-title" data-i="alertTitle">Recordatorios para ahora</h2><p id="due-alert-summary" role="status" aria-live="polite"></p></div></div>
 <ul id="due-alert-list" class="alert-list"></ul></section>
-<section class="panel" aria-labelledby="notification-status"><p id="notification-status" role="status" aria-live="polite"></p><button id="enable-alerts" class="small" type="button" hidden>Activar avisos Android</button></section><section class="hero"><div><p class="kicker" data-i="day">TU LISTA DEL DÍA</p><h1 data-i="heading">¿Qué hay que hacer?</h1><p data-i="intro">Organizá compras, eventos, favores y cualquier pendiente.</p></div><div class="count"><strong id="pending">0</strong><span data-i="pending">pendientes</span><button type="button" id="urgent-shortcut" class="urgent-shortcut" hidden></button></div></section>
+<section class="hero"><div><p class="kicker" data-i="day">TU LISTA DEL DÍA</p><h1 data-i="heading">¿Qué hay que hacer?</h1><p data-i="intro">Organizá compras, eventos, favores y cualquier pendiente.</p></div><div class="count"><strong id="pending">0</strong><span data-i="pending">pendientes</span><button type="button" id="urgent-shortcut" class="urgent-shortcut" hidden></button></div></section>
 <section class="places-area" aria-labelledby="places-heading"><div class="sectionhead"><h2 id="places-heading" data-i="lists">Mis listas</h2><button class="small" id="new-place" type="button" data-i="newList">+ Nueva lista</button></div><div id="places" class="places" data-aria="filterList" aria-label="Filtrar por lista"></div></section>
 <section class="panel"><div class="sectionhead"><div><p class="kicker" id="list-label"></p><h2 id="list-title"></h2></div></div>
 <form id="add-form"><label for="task" data-i="taskLabel">¿Qué necesitás recordar?</label><div class="addrow"><input id="task" maxlength="180" data-ph="taskPlaceholder" placeholder="Ej. comprar leche, llamar a Ana..." required autocomplete="off"><button type="submit" class="primary" data-i="add">Agregar</button></div><label for="select-place" class="subtle" data-i="list">Lista</label><select id="select-place" required></select><details id="add-date" class="date-details"><summary data-i="dateOptional">+ Fecha y hora</summary><div class="date-fields"><label><span data-i="dueDate">Fecha (opcional)</span><input id="due-date" type="date"></label><label><span data-i="dueTime">Hora del aviso</span><input id="due-time" type="time" value="08:00" disabled></label></div><p data-i="dateHint" class="date-tip"></p></details></form>
@@ -29,8 +29,13 @@
     <button type="button" id="backup-import" class="small" data-i="backupImport">Importar respaldo</button>
     <button type="button" id="list-import" class="small" data-i="listImport">Importar una lista</button>
   </section>
+  <section class="settings-group" aria-labelledby="notification-title">
+    <h3 id="notification-title" data-i="notificationTitle">Notificaciones</h3>
+    <p id="notification-status" role="status" aria-live="polite"></p>
+    <button id="enable-alerts" class="small" type="button" hidden data-i="notificationEnable">Activar avisos Android</button>
+  </section>
   <button id="help" class="small" type="button" data-i="info">Información</button>
 </dialog>
 <input id="list-file" type="file" accept=".json,application/json" hidden><input id="backup-file" type="file" accept=".json,application/json" hidden>
 <dialog id="modal"><form id="modal-form"><h2 id="modal-title"></h2><div id="modal-body"></div><div class="modal-actions"><button id="modal-delete" type="button" class="danger-text" data-i="delete" hidden>Eliminar</button><button id="modal-cancel" type="button" class="ghost">Cancelar</button><button type="submit" id="modal-save" class="primary">Guardar</button></div></form></dialog>
-<script type="module" src="./app.mjs?v=11"></script></body></html>
+<script type="module" src="./app.mjs?v=12"></script></body></html>
