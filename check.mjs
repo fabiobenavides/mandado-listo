@@ -140,3 +140,13 @@ await syncNotifications(false);await syncNotifications(false);assert.equal(notif
 alarmFixture.tasks[0].done=true;await syncNotifications(false);assert.deepEqual(notificationSnapshots[1].reminders,[{id:"d",date:"2027-04-05",time:"08:00"}]);
 alarmFixture.tasks=[];await syncNotifications(true);assert.deepEqual(notificationSnapshots[2].reminders,[]);
 console.log("Native reminder scheduling reconciliation checks passed.");
+
+// Settings menu placement and bilingual copy must remain consistent.
+import {readFileSync as readUIFile} from "node:fs";
+const ui=readUIFile(new URL("./index.html",import.meta.url),"utf8");
+const settingsMarkup=ui.match(/<dialog id="settings-dialog"[\s\S]*?<\/dialog>/)?.[0];
+assert.ok(settingsMarkup);
+for(const id of ["place-edit","list-export","text-export","backup-export","backup-import","list-import","help"]){assert.ok(settingsMarkup.includes('id="'+id+'"'));assert.equal(ui.split('id="'+id+'"').length-1,1)}
+assert.ok(ui.match(/<nav class="language"[\s\S]*?<\/nav><button id="settings"/));
+for(const key of ["settings","listActions","settingsScope","settingsSelectHint","settingsExportAll"])for(const l of ["es","en"])assert.notEqual(tr(l,key),key);
+console.log("Settings menu structure and bilingual copy checks passed.");
