@@ -2,7 +2,7 @@ import {alarmPlan,nativePlugin,createSync} from "./reminders.mjs?v=1";
 import {formatListText,copyListText,canShareText,shareListText} from "./text-export.mjs?v=1";
 import {MAX_BACKUP_BYTES,readBackup,exportBackup,restoreBackup,exportFile,readListBackup,exportListBackup,suggestListName,importListBackup} from "./backup.mjs?v=2";
 import {KEY,initial,parse,clean,addPlace,renamePlace,addTask,toggleTask,removePlace,clearDone,filtered,findFavorite,addFavorite,removeFavorite,reuseFavorite} from "./core.mjs?v=3";
-import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=11";
+import {tr,displayName,LANG_KEY,readLanguage} from "./i18n.mjs?v=12";
 import {DEFAULT_TIME,localDay,setDue,dueStatus,urgent,compareDue,dueLabel,calendarURL,calendarFile,eventTimes,activeAlerts} from "./dates.mjs?v=5";
 const $=id=>document.getElementById(id),el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 let data,storageOK=true,storedLang=null;try{data=parse(localStorage.getItem(KEY))}catch{data=initial();storageOK=false}
@@ -64,17 +64,18 @@ function renderSettings(){
  $("place-edit").disabled=all;
  $("list-export").disabled=all||listExporting;
 }
-$("settings").onclick=()=>{renderSettings();settings.showModal();$("settings-close").focus()};
+$("settings").onclick=()=>{renderSettings();renderNotificationStatus();settings.showModal();$("settings-close").focus();void syncAlarms(true)};
 $("settings-close").onclick=closeSettings;
 settings.addEventListener("close",()=>setTimeout(openReminder,0));
 $("new-place").onclick=()=>{const [l,i]=field("name","",60);i.placeholder=T("namePlaceholder");const [t,s]=typeField("general");openModal("newList",[l,t],()=>{selected=addPlace(data,validateName(i.value),id());setKind(data.places.find(p=>p.id===selected),s.value);filter="pending";query="";$("search").value="";changed("listCreated")})};
 $("place-edit").onclick=()=>{const p=data.places.find(p=>p.id===selected);if(!p)return;const [l,i]=field("name",displayName(p,lang),60),[t,s]=typeField(p.kind||(["super","meat","errands"].includes(p.id)?"place":"general"));openModal("editList",[l,t],()=>{const name=validateName(i.value,p.id);if(name!==displayName(p,lang))renamePlace(data,p.id,name);setKind(p,s.value);changed("listUpdated")},()=>confirmRemove("deleteList",T("deleteListCopy",{name:displayName(p,lang)}),()=>{removePlace(data,p.id);selected="all";changed("listDeleted")}))};
 function renderNotificationStatus(){
- const native=nativePlugin(),button=$("enable-alerts"),status=$("notification-status");button.hidden=!native||alarmState==="enabled";
- status.textContent=lang==="es"?(native?(alarmState==="enabled"?"Avisos de Android activados. El sistema puede retrasarlos.":alarmState==="error"?"No se pudo confirmar la programación. Volvé a abrir la app.":"Activá avisos de Android para recibir recordatorios con la app cerrada."):"En la web los avisos aparecen solo al abrir la app."):native?(alarmState==="enabled"?"Android alerts enabled. The system may delay delivery.":alarmState==="error"?"Scheduling could not be confirmed. Reopen the app.":"Enable Android alerts to receive reminders while the app is closed."):"Web alerts only appear when the app is open.";
- button.textContent=lang==="es"?"Activar avisos Android":"Enable Android alerts";
+ const native=nativePlugin(),button=$("enable-alerts"),status=$("notification-status");
+ button.hidden=!native||alarmState==="enabled"||!storageOK;
+ status.textContent=T(!native?"notificationWeb":!storageOK?"notificationStorage":alarmState==="enabled"?"notificationEnabled":alarmState==="disabled"?"notificationDisabled":alarmState==="error"?"notificationError":"notificationChecking");
+ button.textContent=T("notificationEnable");
 }
-$("enable-alerts").onclick=async()=>{const p=nativePlugin();if(!p)return;const b=$("enable-alerts");b.disabled=true;try{const r=await p.enable();await syncAlarms(true);if(!r?.enabled)$("notification-status").textContent=lang==="es"?"Permití las notificaciones de Mandado Listo desde Ajustes de Android.":"Allow Ready List notifications in Android Settings."}catch{$("notification-status").textContent=lang==="es"?"No se pudieron activar los avisos.":"Could not enable alerts."}finally{b.disabled=false}};
+$("enable-alerts").onclick=async()=>{const p=nativePlugin();if(!p||!storageOK)return;const b=$("enable-alerts");b.disabled=true;try{const r=await p.enable();await syncAlarms(true);if(!r?.enabled)$("notification-status").textContent=T("notificationPermission")}catch{$("notification-status").textContent=T("notificationFailed")}finally{b.disabled=false}};
 async function openReminder(){
  const p=nativePlugin();if(!p||opening||$("modal").open||settings.open||!storageOK)return;
  opening=true;try{if(!pendingOpen)pendingOpen=(await p.takeOpen())?.id??null;if($("modal").open||settings.open||!pendingOpen)return;
